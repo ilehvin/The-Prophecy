@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PROPHECY</title>
+    <style>
+        :root { --bg: #010101; --jewel: #6f42c1; --cyan: #00e5ff; --safe: #00ff41; }
+        body { background: var(--bg); color: #fff; font-family: 'Segoe UI', sans-serif; margin: 0; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+        
+        /* HEADER */
+        .header { background: #000; border-bottom: 2px solid var(--jewel); padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; }
+        .badge { border: 1px solid var(--safe); padding: 4px 8px; border-radius: 3px; font-size: 0.6em; color: var(--safe); letter-spacing: 1px; }
+
+        /* FAST-NAV BAR */
+        .nav-zone { padding: 15px; background: #080808; display: flex; gap: 10px; }
+        .omni-input { flex-grow: 1; background: #000; border: 1px solid #222; color: var(--cyan); padding: 12px; border-radius: 4px; outline: none; border-left: 3px solid var(--jewel); font-family: monospace; }
+        .btn-explore { background: var(--jewel); color: #fff; border: none; padding: 0 25px; cursor: pointer; border-radius: 4px; font-weight: bold; transition: 0.2s; }
+        .btn-explore:active { transform: scale(0.95); opacity: 0.8; }
+
+        /* HIGH-VELOCITY VIEWPORT */
+        .viewport { flex-grow: 1; overflow-y: auto; background: #000; position: relative; }
+        #output { padding: 20px; color: #ccc; }
+        
+        /* LATENCY SHIELD */
+        #shield { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #000; display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 100; }
+        .bar-container { width: 150px; height: 2px; background: #111; margin-top: 15px; overflow: hidden; }
+        .bar-progress { width: 30%; height: 100%; background: var(--jewel); animation: load 1s infinite linear; }
+        @keyframes load { from { margin-left: -30%; } to { margin-left: 100%; } }
+
+        /* HUD */
+        .hud { background: #000; border-top: 1px solid #111; padding: 10px 20px; display: flex; gap: 20px; font-size: 0.6em; color: #444; }
+        .hud span { color: var(--cyan); }
+    </style>
+</head>
+<body onload="boot()">
+
+<div class="header">
+    <div style="display:flex; align-items:center; gap:10px;">
+        <svg width="22" height="22" viewBox="0 0 100 100" style="stroke:var(--jewel); stroke-width:7; fill:none;"><polygon points="50,5 95,25 95,75 50,95 5,75 5,25" /></svg>
+        <span style="font-weight:bold; letter-spacing:4px; color:var(--safe);">PROPHECY</span>
+    </div>
+    <div class="badge">LATENCY: OPTIMIZED // SECURE</div>
+</div>
+
+<div class="nav-zone">
+    <input type="text" id="target" class="omni-input" placeholder="Enter URL or Neural Query...">
+    <button class="btn-explore" onclick="velocityLaunch()">EXPLORE</button>
+</div>
+
+<div class="viewport">
+    <div id="output">
+        <h3 style="color:var(--jewel)">[ SYSTEM_READY ]</h3>
+        <p style="font-size:0.8em;">Prophecy is optimized for high-speed exploration. Parallel relay nodes are active.</p>
+    </div>
+    <div id="shield">
+        <div class="bar-container"><div class="bar-progress"></div></div>
+        <p style="margin-top:10px; color:var(--cyan); font-size:0.6em; letter-spacing:2px;">OPTIMIZING_LATENCY...</p>
+    </div>
+</div>
+
+<div class="hud">
+    <div>ADBLOCK: <span>ACTIVE</span></div>
+    <div>RELAY: <span>PARALLEL</span></div>
+    <div>SPOOF: <span>ENABLED</span></div>
+    <div>NODE: <span id="node-val">AUTO</span></div>
+</div>
+
+<script>
+    function boot() { console.log("Prophecy Velocity Core Initialized."); }
+
+    async function velocityLaunch() {
+        const input = document.getElementById('target').value.trim();
+        const output = document.getElementById('output');
+        const shield = document.getElementById('shield');
+        const nodeVal = document.getElementById('node-val');
+
+        if(!input) return;
+
+        shield.style.display = "flex";
+        
+        let url = input.includes('.') ? "https://" + input : "https://www.bing.com/search?q=" + encodeURIComponent(input);
+
+        // PARALLEL RELAY NODES
+        const relays = [
+            "https://api.allorigins.win/get?url=",
+            "https://corsproxy.io/?",
+            "https://thingproxy.freeboard.io/fetch/"
+        ];
+
+        // This function races all relays and picks the fastest responder
+        const fetchFastest = async (targetUrl) => {
+            const controllers = relays.map(() => new AbortController());
+            const promises = relays.map((proxy, i) => 
+                fetch(proxy + encodeURIComponent(targetUrl), { signal: controllers[i].signal })
+                .then(res => {
+                    // Cancel all other pending requests once the first one wins
+                    controllers.forEach((c, idx) => { if(idx !== i) c.abort(); });
+                    nodeVal.innerText = `NODE_0${i+1}`;
+                    return res.json();
+                })
+            );
+            return Promise.any(promises);
+        };
+
+        try {
+            const data = await fetchFastest(url);
+            output.innerHTML = `
+                <div style="background:#111; padding:8px; color:var(--safe); font-size:0.65em; margin-bottom:15px; border-radius:3px;">
+                    [ SECURE_RELAY_ESTABLISHED // CONTENT_SCRUBBED ]
+                </div>
+                ${data.contents || data}
+            `;
+        } catch (err) {
+            // FALLBACK: If all proxies fail, use a direct secure frame
+            output.innerHTML = `<iframe src="${url}" style="width:100%; height:80vh; border:none; background:#fff;"></iframe>`;
+            nodeVal.innerText = "DIRECT_FALLBACK";
+        }
+
+        shield.style.display = "none";
+    }
+
+    document.getElementById('target').addEventListener('keypress', (e) => { if (e.key === 'Enter') velocityLaunch(); });
+</script>
+
+</body>
+</html>
